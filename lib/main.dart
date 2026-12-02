@@ -45,6 +45,12 @@ class _AvtoIcmaState extends State<AvtoIcma> {
       key: ValueKey(api.self),
       debugShowCheckedModeBanner: false,
       title: 'Avtoİcma',
+      // Protect every route and overlay, including sheets and dialogs.
+      // SafeArea consumes padding so nested screen SafeAreas do not double it.
+      builder: (context, child) => ColoredBox(
+        color: paper,
+        child: SafeArea(child: child ?? const SizedBox.shrink()),
+      ),
       theme: ThemeData(
         fontFamily: 'Poppins',
         inputDecorationTheme: InputDecorationTheme(
