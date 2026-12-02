@@ -4,7 +4,9 @@ Azərbaycan dilində Flutter tətbiqi və öz serveri. Android və iOS eyni hesa
 
 ## Android sınağı
 
-Hazır quraşdırma faylı dist/AvtoIcma-Android.apk yolundadır. Bu APK sınaq açarı ilə imzalanıb. Telefonu kompüterlə eyni Wi-Fi şəbəkəsinə qoş və kompüterdə Avtoİcma serveri işləyərkən APK-nı aç. APK-nın ilkin ünvanı http://192.168.0.110:8787-dir. Kompüterin IP-si dəyişərsə giriş ekranındakı “Server bağlantısı” sahəsində yeni ünvanı saxla.
+Hazır quraşdırma faylı dist/AvtoIcma-Android.apk yolundadır. Bu APK sınaq açarı ilə imzalanıb. 1.0.2 paketində lokal server ünvanı yoxdur və istifadəçi ekranlarında server ayarı göstərilmir. Backend yerləşdirildikdən sonra CARCLUB_API_URL yığılma parametri ilə HTTPS ünvanı verilməlidir. Backend sazlanana qədər bu paketdə giriş və qeydiyyat xidməti əlçatan deyil.
+
+Lokal inkişaf üçün serveri başladıb APK-ni ayrıca `--dart-define=CARCLUB_API_URL=http://<kompüterin-IP-si>:8787` parametri ilə yığmaq olar. Əvvəlki versiyaların telefonda saxladığı endpoint yeni yığılma ünvanını əvəz etmir.
 
 Serveri yenidən başlatmaq üçün layihənin əsas qovluğunda:
 

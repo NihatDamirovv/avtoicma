@@ -1009,9 +1009,8 @@ class StoryScreen extends StatelessWidget {
 }
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, required this.api, required this.onServer});
+  const ProfileScreen({super.key, required this.api});
   final Community api;
-  final VoidCallback onServer;
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
@@ -1079,11 +1078,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
           ],
         ),
-      ),
-      TextButton.icon(
-        onPressed: widget.onServer,
-        icon: const Icon(Icons.dns_outlined, size: 17),
-        label: const Text('Server bağlantısı'),
       ),
       TextButton.icon(
         onPressed: api.signOut,

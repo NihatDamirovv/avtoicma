@@ -130,16 +130,8 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
-  Future<void> configure() async {
-    await serverDialog(context, api);
-  }
-
   Future<void> submit() async {
     if (busy) return;
-    if (api.endpoint == null) {
-      await configure();
-      if (!mounted || api.endpoint == null) return;
-    }
     if (first.text.trim().isEmpty ||
         last.text.trim().isEmpty ||
         pass.text.length < 8) {
@@ -263,93 +255,11 @@ class _AuthScreenState extends State<AuthScreen> {
                       : 'Hesabın yoxdur? Qeydiyyatdan keç',
                 ),
               ),
-              Align(
-                alignment: Alignment.center,
-                child: TextButton.icon(
-                  onPressed: busy ? null : configure,
-                  icon: const Icon(Icons.dns_outlined, size: 16),
-                  label: const Text('Server bağlantısı'),
-                ),
-              ),
             ],
           ),
         ),
       ),
     ),
-  );
-}
-
-Future<void> serverDialog(BuildContext context, Community api) =>
-    showDialog<void>(
-      context: context,
-      builder: (_) => _ServerDialog(api: api),
-    );
-
-class _ServerDialog extends StatefulWidget {
-  const _ServerDialog({required this.api});
-  final Community api;
-  @override
-  State<_ServerDialog> createState() => _ServerDialogState();
-}
-
-class _ServerDialogState extends State<_ServerDialog> {
-  late final input = TextEditingController(text: widget.api.endpointLabel);
-  String? error;
-  bool busy = false;
-  @override
-  void dispose() {
-    input.dispose();
-    super.dispose();
-  }
-
-  Future<void> save() async {
-    if (busy) return;
-    setState(() {
-      busy = true;
-      error = null;
-    });
-    try {
-      await widget.api.setup(input.text);
-      if (mounted) Navigator.pop(context);
-    } catch (exception) {
-      if (mounted) setState(() => error = failureText(exception));
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Server bağlantısı'),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        InputBox(
-          'https://server ünvanı',
-          icon: Icons.link,
-          controller: input,
-          onSubmitted: (_) => save(),
-        ),
-        if (error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              error!,
-              style: const TextStyle(color: burnt, fontSize: 12),
-            ),
-          ),
-      ],
-    ),
-    actions: [
-      TextButton(
-        onPressed: busy ? null : () => Navigator.pop(context),
-        child: const Text('Bağla'),
-      ),
-      if (busy)
-        const CircularProgressIndicator()
-      else
-        AppButton('Qoşul', onTap: save),
-    ],
   );
 }
 
@@ -512,10 +422,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               1 => ClubsScreen(api: api),
               2 => DirectoryScreen(api: api, parts: true),
               3 => DirectoryScreen(api: api, parts: false),
-              _ => ProfileScreen(
-                api: api,
-                onServer: () => serverDialog(context, api),
-              ),
+              _ => ProfileScreen(api: api),
             },
           ),
         ],

@@ -6,7 +6,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 typedef Json = Map<String, dynamic>;
 const maxPhoto = 1000000;
@@ -84,17 +83,13 @@ class Community extends ChangeNotifier {
   Map<String, String> get headers => {
     if (_token != null) 'Authorization': 'Bearer $_token',
   };
-  String get endpointLabel => endpoint?.toString() ?? _defaultEndpoint;
   String get self => me?['id'] as String? ?? '';
   String get _key => 'avtoicma.session.${endpoint?.toString() ?? ''}';
 
   Future<void> restore() async {
     try {
-      final preferences = SharedPreferencesAsync();
-      final saved =
-          await preferences.getString('avtoicma.endpoint') ?? _defaultEndpoint;
-      if (saved.isEmpty) return;
-      endpoint = parseEndpoint(saved);
+      if (_defaultEndpoint.isEmpty) return;
+      endpoint = parseEndpoint(_defaultEndpoint);
       _token = await _storage.read(key: _key);
       if (_token != null) {
         me = await object('GET', '/me');
@@ -111,38 +106,11 @@ class Community extends ChangeNotifier {
   Uri uri(String path, [Map<String, String>? query]) {
     final origin = endpoint;
     if (origin == null) {
-      throw const ApiError('Əvvəlcə server ünvanını daxil et.');
-    }
-    return origin.replace(path: origin.path + path, queryParameters: query);
-  }
-
-  Future<void> setup(String value) async {
-    final address = parseEndpoint(value);
-    final health = address.replace(path: '${address.path}/health');
-    try {
-      final response = await _client
-          .get(health)
-          .timeout(const Duration(seconds: 7));
-      if (response.statusCode != 200 ||
-          (jsonDecode(response.body) as Json)['status'] != 'ok') {
-        throw const ApiError('Bu ünvanda Avtoİcma serveri tapılmadı.');
-      }
-    } on ApiError {
-      rethrow;
-    } catch (_) {
       throw const ApiError(
-        'Serverə qoşulmaq olmadı. Ünvanı və şəbəkəni yoxla.',
+        'Xidmət hazırda əlçatan deyil. Daha sonra yenidən yoxla.',
       );
     }
-    if (endpoint != address && _token != null) {
-      await signOut();
-    }
-    endpoint = address;
-    await SharedPreferencesAsync().setString(
-      'avtoicma.endpoint',
-      address.toString(),
-    );
-    notifyListeners();
+    return origin.replace(path: origin.path + path, queryParameters: query);
   }
 
   Future<void> authenticate({
